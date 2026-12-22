@@ -7,3 +7,5 @@
 - Air quality API forecast is 5 days (120 h), weather is 7 days (168 h) -> used inner merge on time
 - Air quality API supports start_date/end_date for Lahore (tested 1-7 Dec 2026, 0 missing)
 - Backfill: 2024-12-01 to 2026-12-12, 17,808 hourly rows, 0 missing values, no time gaps. Fetched month by month.
+- AQI 542: the official US AQI scale tops out at 500. It's probably real extreme smog, not an error, so keep it. Alerts will treat anything 300+ as "Hazardous".
+- Rain is imbalanced: very few rainy hours. When you train, compare against "always predict no rain"; that baseline will look surprisingly good.
