@@ -60,3 +60,24 @@ def add_derived_features(df):
         new[f"{col}_diff1"] = df[col].diff(1)
     df = pd.concat([df, pd.DataFrame(new, index=df.index)], axis=1)
     return df
+
+def add_targets(df):
+    """Target = value 24 hours later. Last 24 rows get NaN (future unknown)."""
+    df = df.sort_values("time").copy()
+    for col in BASE_COLS:
+        df[f"target_{col}"] = df[col].shift(-24)
+    df["target_wind_dir_sin"] = df["wind_dir_sin"].shift(-24)
+    df["target_wind_dir_cos"] = df["wind_dir_cos"].shift(-24)
+    df["target_rain"] = (df["precipitation"].shift(-24) > 0.1).astype("float")
+    df.loc[df["precipitation"].shift(-24).isna(), "target_rain"] = float("nan")
+    return df
+
+
+def build_features(raw):
+    """Full pipeline: raw -> clean -> features -> targets."""
+    df = impute(raw)
+    df = add_time_features(df)
+    df = add_derived_features(df)
+    df = df.iloc[24:]          # drop first 24 rows (no lag history)
+    df = add_targets(df)
+    return df.reset_index(drop=True)

@@ -28,3 +28,19 @@ print(raw.isna().sum())
 os.makedirs("data", exist_ok=True)
 raw.to_csv("data/raw.csv", index=False)
 print("Saved data/raw.csv")
+
+from src.features import build_features
+
+feat = build_features(raw)
+target_cols = [c for c in feat.columns if c.startswith("target_")]
+
+train_ready = feat.dropna(subset=target_cols)        # has targets -> training
+forecast_rows = feat[feat[target_cols].isna().all(axis=1)]  # newest 24h -> forecasting
+
+print("Features:", feat.shape)
+print("Training rows:", train_ready.shape)
+print("Forecast rows:", forecast_rows.shape)
+print("Rain hours %:", round(train_ready["target_rain"].mean() * 100, 1))
+
+feat.to_csv("data/features.csv", index=False)
+print("Saved data/features.csv")
