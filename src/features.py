@@ -13,11 +13,14 @@ def impute(df):
     df = df.sort_values("time").set_index("time")
     df = df.asfreq("h")                                  # step 1: no missing hours
 
-    num_cols = df.columns
-    df[num_cols] = df[num_cols].interpolate(limit=3)     # step 2
-    df[num_cols] = df[num_cols].ffill()                  # step 3
-    df[num_cols] = df[num_cols].bfill()                  # step 4
-
+    for col in df.columns:
+        gap = df[col].isna()
+        gap_size = gap.groupby((~gap).cumsum()).transform("sum")
+        small = gap & (gap_size <= 3)
+        if col != "wind_direction_10m":
+            df.loc[small, col] = df[col].interpolate(limit_area="inside")[small]
+    df = df.ffill()
+    df = df.bfill()
     return df.reset_index()
 
 

@@ -1,11 +1,39 @@
-# Issues and fixes
+# Project notes (for the final report)
+
+## Data sources
+- All data comes from Open-Meteo (no API key needed).
+- Weather: Historical Weather API (temperature, humidity, rain, wind speed, wind direction).
+- Air quality and UV: Air Quality API (US AQI, PM2.5, PM10, UV Index). Values come from the CAMS model, not from a station in Lahore.
+- AQICN not used: Open-Meteo already gives US AQI, and one less API means fewer failure points.
+- Location: weather grid 31.529, 74.390; air quality grid 31.600, 74.300 (~11 km apart) -> accepted for merging.
+- Both sources are merged on time, one row per hour (Asia/Karachi).
+
+## Dataset
+- Backfill: 2024-12-01 to 2026-12-16, 17,904 hourly rows, 0 missing values, no time gaps. Fetched month by month.
+- After features: 17,880 rows, 65 columns (first 24 rows dropped because they have no 24h history).
+- 17,856 rows for training. The newest 24 rows have no target and are used for forecasting only.
+
+## Imputation strategy
+1. Add any missing hours as empty rows, so every hour exists.
+2. Small gaps (up to 3 hours): linear interpolation, because weather changes smoothly over a few hours.
+3. Bigger gaps: forward fill (repeat the last known value), because a straight line over many hours would be a guess.
+4. Wind direction: always forward fill. Interpolating between 350 and 10 degrees gives 180, which is the opposite direction.
+5. Anything still missing at the very start: back fill.
+- The history had no missing values, so this is mainly for live data.
+
+## Data findings
+- AQI goes up to 542, but the official US AQI scale tops out at 500. It is probably extreme smog, so I kept it. Alerts will treat anything above 300 as "Hazardous".
+- Rain is imbalanced: only about 5.3% of hours have rain (more than 0.1 mm). Compare the rain model with "always predict no rain", which will look surprisingly good.
+
+## Issues and fixes
 - pip.exe blocked by Windows App Control -> used `python -m pip`
 - Typed .gitignore contents into terminal by mistake -> created the file in VS Code instead
 - to_csv failed, data folder missing -> added os.makedirs("data", exist_ok=True)
-- Air quality forecast had 5-6 missing values in one run, 0 in the next -> pipeline must always impute (step 12)
-- Location: weather grid 31.529, 74.390; air quality grid 31.600, 74.300 (~11 km apart, both in Lahore) -> accepted for merging
-- Air quality API forecast is 5 days (120 h), weather is 7 days (168 h) -> used inner merge on time
-- Air quality API supports start_date/end_date for Lahore (tested 1-7 Dec 2026, 0 missing)
-- Backfill: 2024-12-01 to 2026-12-12, 17,808 hourly rows, 0 missing values, no time gaps. Fetched month by month.
-- AQI 542: the official US AQI scale tops out at 500. It's probably real extreme smog, not an error, so keep it. Alerts will treat anything 300+ as "Hazardous".
-- Rain is imbalanced: very few rainy hours. When you train, compare against "always predict no rain"; that baseline will look surprisingly good.
+- Air quality forecast had 5-6 missing values in one run, 0 in the next -> pipeline must always impute
+- Air quality forecast is 5 days (120 h), weather is 7 days (168 h) -> used inner merge on time
+- First impute() also interpolated the first 3 hours of long gaps, and averaged wind direction wrongly -> now checks the gap size first, and wind direction is forward filled
+- Hopsworks needs pandas below 2.4, but I had 3.1.2 -> installed "pandas<2.4"
+
+## To do
+- Weather history API is a few days behind -> use the Forecast API with past_days for the hourly job
+- Add a wind direction chart to the EDA
