@@ -40,3 +40,4 @@
 Hopsworks sign-up failed in normal browser ('account could not be initialized'), worked in Incognito.
 - Hopsworks client 5.3.1 vs server 5.2.5 -> installed hopsworks 5.2.*; this also fixed the confluent_kafka DLL block
 - Host is eu-west.cloud.hopsworks.ai (not run.hopsworks.ai)
+- HUDI insert works: 10 rows, materialization job ~2.5 min, read back (10, 67)
