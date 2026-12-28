@@ -37,3 +37,4 @@
 ## To do
 - Weather history API is a few days behind -> use the Forecast API with past_days for the hourly job
 - Add a wind direction chart to the EDA
+Hopsworks sign-up failed in normal browser ('account could not be initialized'), worked in Incognito.
