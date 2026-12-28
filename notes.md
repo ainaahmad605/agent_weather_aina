@@ -38,3 +38,5 @@
 - Weather history API is a few days behind -> use the Forecast API with past_days for the hourly job
 - Add a wind direction chart to the EDA
 Hopsworks sign-up failed in normal browser ('account could not be initialized'), worked in Incognito.
+- Hopsworks client 5.3.1 vs server 5.2.5 -> installed hopsworks 5.2.*; this also fixed the confluent_kafka DLL block
+- Host is eu-west.cloud.hopsworks.ai (not run.hopsworks.ai)
