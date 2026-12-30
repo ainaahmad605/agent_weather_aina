@@ -41,3 +41,5 @@ Hopsworks sign-up failed in normal browser ('account could not be initialized'),
 - Hopsworks client 5.3.1 vs server 5.2.5 -> installed hopsworks 5.2.*; this also fixed the confluent_kafka DLL block
 - Host is eu-west.cloud.hopsworks.ai (not run.hopsworks.ai)
 - HUDI insert works: 10 rows, materialization job ~2.5 min, read back (10, 67)
+- Hopsworks check 29 Dec: raw 18,207 rows, features 18,183 rows, 0 duplicates, 0 missing hours, 24 rows without target (newest day)
+- Don't start a new insert while a materialization job is running (Hopsworks skips the new job)

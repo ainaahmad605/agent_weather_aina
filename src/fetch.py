@@ -36,3 +36,28 @@ def fetch_aqi(start, end):
 def fetch_all(start, end):
     """Weather + air quality merged, one row per hour."""
     return pd.merge(fetch_weather(start, end), fetch_aqi(start, end), on="time", how="inner")
+
+def fetch_recent(past_days=3):
+    """Latest hours for the live pipeline (forecast API includes recent past hours)."""
+    w = requests.get("https://api.open-meteo.com/v1/forecast", params={
+        "latitude": LAT, "longitude": LON,
+        "past_days": past_days, "forecast_days": 1,
+        "hourly": WEATHER_VARS, "timezone": TZ,
+    }, timeout=60)
+    w.raise_for_status()
+    a = requests.get("https://air-quality-api.open-meteo.com/v1/air-quality", params={
+        "latitude": LAT, "longitude": LON,
+        "past_days": past_days, "forecast_days": 1,
+        "hourly": AQI_VARS, "timezone": TZ,
+    }, timeout=60)
+    a.raise_for_status()
+
+    weather = pd.DataFrame(w.json()["hourly"])
+    aqi = pd.DataFrame(a.json()["hourly"])
+    weather["time"] = pd.to_datetime(weather["time"])
+    aqi["time"] = pd.to_datetime(aqi["time"])
+    df = pd.merge(weather, aqi, on="time", how="inner")
+
+    # keep only hours that already happened (drop future forecast hours)
+    now = pd.Timestamp.now(tz=TZ).floor("h").tz_localize(None)
+    return df[df["time"] <= now].reset_index(drop=True)
