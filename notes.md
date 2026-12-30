@@ -71,3 +71,5 @@ Temperature	1.35	1.33	1.5% (naive is already very good)
 - Rain probability (RF classifier): rain in 4.1% of validation hours, AUC 0.712, Brier 0.0393 vs 0.0409 for "always 0%"
 - Random Forest is worse for AQI: it cannot predict above the values it saw in training, and Nov-Dec 2026 smog went higher
 - Data read from Hopsworks (lahore_features), 16,008 train rows, 2,149 validation rows, 55 features
+- Prophet (inputs: time + value now + 24h average) won no metric. It is worse than naive for temperature and AQI: it models smooth daily/yearly cycles, but the next 24h depends mostly on recent values.
+- Prophet warning: yearly seasonality with less than 2 years of training data (about 22 months) -> accepted as a known limit.
