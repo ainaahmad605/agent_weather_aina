@@ -43,3 +43,31 @@ Hopsworks sign-up failed in normal browser ('account could not be initialized'),
 - HUDI insert works: 10 rows, materialization job ~2.5 min, read back (10, 67)
 - Hopsworks check 29 Dec: raw 18,207 rows, features 18,183 rows, 0 duplicates, 0 missing hours, 24 rows without target (newest day)
 - Don't start a new insert while a materialization job is running (Hopsworks skips the new job)
+- GitHub Action hourly (minute 17) green on 30 Dec, ~1m20s per run. First run failed: secrets missing.
+Ridge beats naive on RMSE for all 8 targets:
+
+Metric	Naive	Ridge	Improvement
+AQI	40.3	29.5	27% better (biggest win)
+Wind speed	3.00	2.35	22%
+Precipitation	0.46	0.34	26% (but R² still below 0)
+Humidity	7.71	7.09	8%
+UV	0.36	0.34	5%
+Temperature	1.35	1.33	1.5% (naive is already very good)
+
+
+## Model results (validation 1 Oct to 28 Dec 2026, RMSE, lower is better)
+
+| Metric | Naive | Ridge | Random Forest | Best |
+|---|---|---|---|---|
+| Temperature | 1.353 | 1.333 | 1.296 | Random Forest |
+| Humidity | 7.705 | 7.089 | 7.170 | Ridge |
+| Precipitation | 0.463 | 0.343 | 0.343 | Random Forest (lower MAE) |
+| Wind speed | 3.004 | 2.346 | 2.510 | Ridge |
+| Wind dir sin | 0.861 | 0.686 | 0.710 | Ridge |
+| Wind dir cos | 0.685 | 0.540 | 0.546 | Ridge |
+| AQI | 40.261 | 29.481 | 37.204 | Ridge |
+| UV | 0.360 | 0.342 | 0.308 | Random Forest |
+
+- Rain probability (RF classifier): rain in 4.1% of validation hours, AUC 0.712, Brier 0.0393 vs 0.0409 for "always 0%"
+- Random Forest is worse for AQI: it cannot predict above the values it saw in training, and Nov-Dec 2026 smog went higher
+- Data read from Hopsworks (lahore_features), 16,008 train rows, 2,149 validation rows, 55 features
