@@ -73,3 +73,15 @@ Temperature	1.35	1.33	1.5% (naive is already very good)
 - Data read from Hopsworks (lahore_features), 16,008 train rows, 2,149 validation rows, 55 features
 - Prophet (inputs: time + value now + 24h average) won no metric. It is worse than naive for temperature and AQI: it models smooth daily/yearly cycles, but the next 24h depends mostly on recent values.
 - Prophet warning: yearly seasonality with less than 2 years of training data (about 22 months) -> accepted as a known limit.
+
+Final scoreboard (validation 1 Oct to 28 Dec, RMSE):
+
+Metric	Naive	Ridge	RF	Prophet	LSTM	Winner
+Temperature	1.353	1.333	1.296	1.780	1.797	Random Forest
+Humidity	7.705	7.089	7.170	7.221	7.267	Ridge
+Precipitation	0.463	0.343	0.343	0.385	0.329	LSTM
+Wind speed	3.004	2.346	2.510	2.643	2.324	LSTM
+Wind dir sin	0.861	0.686	0.710	0.746	0.686	LSTM (lower MAE)
+Wind dir cos	0.685	0.540	0.546	0.553	0.532	LSTM
+AQI	40.261	29.481	37.204	44.169	35.206	Ridge
+UV	0.360	0.342	0.308	0.378	0.390	Random Forest
