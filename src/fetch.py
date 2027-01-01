@@ -1,12 +1,26 @@
 import requests
 import pandas as pd
+import time
 
 LAT, LON = 31.55, 74.34
 TZ = "Asia/Karachi"
 WEATHER_VARS = "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m"
 AQI_VARS = "us_aqi,pm2_5,pm10,uv_index"
 
+def get_json(url, params, tries=3):
+    """Call the API. If it fails, wait and try again (3 tries in total)."""
+    for attempt in range(1, tries + 1):
+        try:
+            r = requests.get(url, params=params, timeout=30)
+            r.raise_for_status()
+            return r.json()
+        except requests.RequestException as e:
+            print(f"API try {attempt} of {tries} failed: {e}")
+            if attempt == tries:
+                raise
+            time.sleep(10 * attempt)
 
+        
 def fetch_weather(start, end):
     """Past weather from the archive API. Dates like '2026-12-01'."""
     r = requests.get("https://archive-api.open-meteo.com/v1/archive", params={
@@ -39,21 +53,19 @@ def fetch_all(start, end):
 
 def fetch_recent(past_days=3):
     """Latest hours for the live pipeline (forecast API includes recent past hours)."""
-    w = requests.get("https://api.open-meteo.com/v1/forecast", params={
+    w = get_json("https://api.open-meteo.com/v1/forecast", {
         "latitude": LAT, "longitude": LON,
         "past_days": past_days, "forecast_days": 1,
         "hourly": WEATHER_VARS, "timezone": TZ,
-    }, timeout=60)
-    w.raise_for_status()
-    a = requests.get("https://air-quality-api.open-meteo.com/v1/air-quality", params={
+    })
+    a = get_json("https://air-quality-api.open-meteo.com/v1/air-quality", {
         "latitude": LAT, "longitude": LON,
         "past_days": past_days, "forecast_days": 1,
         "hourly": AQI_VARS, "timezone": TZ,
-    }, timeout=60)
-    a.raise_for_status()
+    })
 
-    weather = pd.DataFrame(w.json()["hourly"])
-    aqi = pd.DataFrame(a.json()["hourly"])
+    weather = pd.DataFrame(w["hourly"])
+    aqi = pd.DataFrame(a["hourly"])
     weather["time"] = pd.to_datetime(weather["time"])
     aqi["time"] = pd.to_datetime(aqi["time"])
     df = pd.merge(weather, aqi, on="time", how="inner")
